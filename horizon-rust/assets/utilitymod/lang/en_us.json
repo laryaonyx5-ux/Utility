@@ -2,7 +2,11 @@
   "key.categories.utilitymod": "Utility",
   "key.utilitymod.zoom": "Zoom (hold)",
   "key.utilitymod.no_fog": "Toggle No Fog",
+  "key.utilitymod.armor_hud": "Toggle Armor HUD",
+  "key.utilitymod.entity_hud": "Toggle Entity HUD",
   "setting.utilitymod.no_fog": "No Fog",
+  "setting.utilitymod.armor_hud": "Armor HUD",
+  "setting.utilitymod.entity_hud": "Entity HUD",
   "setting.utilitymod.zoom_factor": "Zoom strength",
   "setting.utilitymod.zoom_turn": "Mouse sensitivity while zoomed"
 }
