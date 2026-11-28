@@ -1,7 +1,7 @@
 //! Utility HUD overlays built only from the public Horizon client API.
 
 use mod_api::{
-    ClientHost, CrosshairTarget, EquipmentSlot, Hooks, RenderGuiPostEvent,
+    ClientHost, CrosshairTarget, EquipmentSlot, GuiRenderPostEvent,
 };
 use mod_api::prelude::{ClientInputClientHost, ClientViewClientHost, DrawContext, ItemsClientHost, ItemsHost, LivingHost, MenusClientHost};
 
@@ -11,8 +11,8 @@ const ALERT_COLOR: u32 = 0xFFFF3030;
 const PANEL: u32 = 0xB0101010;
 const TEXT: u32 = 0xFFFFFFFF;
 
-pub(crate) fn render(host: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {
-    if !host.playing() {
+pub(crate) fn render(host: &dyn ClientHost, event: &mut GuiRenderPostEvent<'_>) {
+    if !host.playing() || event.gui_hidden {
         return;
     }
     if host.setting_bool(ARMOR_SETTING).unwrap_or(false) {
