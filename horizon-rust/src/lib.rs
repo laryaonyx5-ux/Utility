@@ -1,22 +1,28 @@
 //! Utility — general Horizon Rust Edition client mod.
 //!
-//! Current API-backed features:
-//! - Hold C for smooth zoom, with configurable magnification and mouse turn.
+//! API-backed features:
+//! - Hold C for smooth, configurable zoom.
 //! - N toggles no-fog.
-//! - Both settings are persisted by Horizon's native mod settings system.
+//! - J toggles the armor/offhand HUD.
+//! - K toggles the crosshair target information HUD.
+//! - Settings are persisted by Horizon's native settings system.
 //!
-//! The HUD overlays and fullbright are not yet added; no placeholder switches
-//! are exposed for them.
+//! The target HUD shows name and distance. Horizon's public client API does
+//! not expose another entity's health, so it never invents health values.
+
+mod hud;
 
 use mod_api::{
     self, ClientHost, ClientTickPostEvent, Hooks, KeyRegistration, Registrar, RenderFogEvent,
-    SettingSpec, Zoom, ZoomEvent,
+    RenderGuiPostEvent, SettingSpec, Zoom, ZoomEvent,
 };
 use mod_api::prelude::{ClientInputClientHost, ConfigClientHost, ConfigHost};
 
 const MOD_ID: &str = "utilitymod";
 const ZOOM_KEY: &str = "zoom";
 const FOG_KEY: &str = "no_fog";
+const ARMOR_KEY: &str = "armor_hud";
+const ENTITY_KEY: &str = "entity_hud";
 const ZOOM_FACTOR_SETTING: &str = "zoom_factor";
 const ZOOM_TURN_SETTING: &str = "zoom_turn";
 
@@ -26,45 +32,51 @@ struct UtilityMod;
 #[mod_api::horizon_mod]
 impl Hooks for UtilityMod {
     fn register(&self, registrar: &mut dyn Registrar, _cx: &mod_api::RegistrationContext) {
-        registrar.register_key_mapping(
-            KeyRegistration::new(ZOOM_KEY, "key.keyboard.c")
-                .label("key.utilitymod.zoom")
-                .category("key.categories.utilitymod"),
-        );
-        registrar.register_key_mapping(
-            KeyRegistration::new(FOG_KEY, "key.keyboard.n")
-                .label("key.utilitymod.no_fog")
-                .category("key.categories.utilitymod"),
-        );
+        for (id, key, label) in [
+            (ZOOM_KEY, "key.keyboard.c", "key.utilitymod.zoom"),
+            (FOG_KEY, "key.keyboard.n", "key.utilitymod.no_fog"),
+            (ARMOR_KEY, "key.keyboard.j", "key.utilitymod.armor_hud"),
+            (ENTITY_KEY, "key.keyboard.k", "key.utilitymod.entity_hud"),
+        ] {
+            registrar.register_key_mapping(
+                KeyRegistration::new(id, key)
+                    .label(label)
+                    .category("key.categories.utilitymod"),
+            );
+        }
 
-        let _ = registrar.register_setting(SettingSpec::toggle(
-            FOG_KEY,
-            "setting.utilitymod.no_fog",
-            false,
-        ));
-        let _ = registrar.register_setting(SettingSpec::range(
-            ZOOM_FACTOR_SETTING,
-            "setting.utilitymod.zoom_factor",
-            1.0,
-            30.0,
-            1.0,
-            3.0,
-        ));
-        let _ = registrar.register_setting(SettingSpec::range(
-            ZOOM_TURN_SETTING,
-            "setting.utilitymod.zoom_turn",
-            0.1,
-            1.0,
-            0.05,
-            0.45,
-        ));
+        for setting in [
+            SettingSpec::toggle(FOG_KEY, "setting.utilitymod.no_fog", false),
+            SettingSpec::toggle(ARMOR_KEY, "setting.utilitymod.armor_hud", false),
+            SettingSpec::toggle(ENTITY_KEY, "setting.utilitymod.entity_hud", false),
+            SettingSpec::range(
+                ZOOM_FACTOR_SETTING,
+                "setting.utilitymod.zoom_factor",
+                1.0,
+                30.0,
+                1.0,
+                3.0,
+            ),
+            SettingSpec::range(
+                ZOOM_TURN_SETTING,
+                "setting.utilitymod.zoom_turn",
+                0.1,
+                1.0,
+                0.05,
+                0.45,
+            ),
+        ] {
+            let _ = registrar.register_setting(setting);
+        }
     }
 
     fn client_tick_post(&self, host: &mut dyn ClientHost, _event: &mut ClientTickPostEvent) {
-        if host.consume_click(MOD_ID, FOG_KEY) {
-            let enabled = host.setting_bool(FOG_KEY).unwrap_or(false);
-            let value = if enabled { "false" } else { "true" };
-            host.set_setting(MOD_ID, FOG_KEY, value);
+        for key in [FOG_KEY, ARMOR_KEY, ENTITY_KEY] {
+            if host.consume_click(MOD_ID, key) {
+                let enabled = host.setting_bool(key).unwrap_or(false);
+                let value = if enabled { "false" } else { "true" };
+                host.set_setting(MOD_ID, key, value);
+            }
         }
     }
 
@@ -87,8 +99,6 @@ impl Hooks for UtilityMod {
             return;
         }
 
-        // Extend both world and render-distance fog planes. Horizon rejects
-        // invalid records atomically, so keep every value finite and ordered.
         let fog = &mut event.fog;
         fog.environmental_start = -1_000_000.0;
         fog.environmental_end = 1_000_000.0;
@@ -96,5 +106,9 @@ impl Hooks for UtilityMod {
         fog.render_distance_end = 1_000_000.0;
         fog.sky_end = 1_000_000.0;
         fog.cloud_end = 1_000_000.0;
+    }
+
+    fn render_gui_post(&self, host: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {
+        hud::render(host, event);
     }
 }
