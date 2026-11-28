@@ -1,20 +1,20 @@
 # Utility — Horizon Rust Edition (port en cours)
 
-Cette branche est le port **général Horizon Rust Edition**, pas le port Starling.
+Cette branche est le port **général Horizon Rust Edition**, indépendant de Starling.
 
-## Implémentation commencée
+## Fonctions actuellement codées dans `horizon-rust/src/lib.rs`
 
-Le dossier `horizon-rust/src/lib.rs` utilise l'API modulaire officielle Horizon :
+- **C** : zoom maintenu, fluide, réglable de 1× à 30× (3× par défaut), avec sensibilité de souris réglable.
+- **N** : bascule Sans brouillard.
+- Les paramètres du zoom et l'état Sans brouillard sont enregistrés via les paramètres natifs du mod.
+- Les commandes et paramètres ont des traductions françaises et anglaises.
 
-- **C** : zoom 3× fluide, avec réduction du mouvement de souris pendant le zoom.
-- **N** : bascule du brouillard désactivé en modifiant les distances finales de brouillard.
+## Reste à implémenter
 
-## Ce qui n'est pas encore terminé
+- **J** : HUD armure (équipement, durabilité, quantité, alerte de durabilité faible).
+- **K** : HUD de cible (nom, santé, absorption, visibilité et portée).
+- **L** : Fullbright réel.
+- Réglage du zoom à la molette.
+- Génération et validation du package `.hmod`, puis test en jeu.
 
-- HUD armure (J)
-- HUD entité ciblée (K)
-- Fullbright (L)
-- réglage du zoom à la molette, paramètres persistants et traductions
-- génération du package et validation dans le launcher
-
-Le code source actuellement ajouté n'est pas encore un fichier installable `.hmod`. Il faut générer le projet Horizon avec `cargo horizon-mod new` pour obtenir le SDK et le pin exact du build, puis compiler et tester contre l'instance Horizon. Je ne présente donc pas cette branche comme un mod complet ou validé.
+Le fichier source est bien commité, mais ce n'est pas encore un mod complet prêt à installer. Le workflow de vérification tente de récupérer l'outil Horizon et son SDK afin de compiler le code contre l'API exacte; je ne déclarerai le port validé qu'après réussite de cette vérification.
