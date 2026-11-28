@@ -14,7 +14,7 @@ mod hud;
 
 use mod_api::{
     self, ClientHost, ClientTickPostEvent, Hooks, KeyRegistration, Registrar, RenderFogEvent,
-    Flow, MouseScrollingEvent, RenderGuiPostEvent, SettingSpec, Zoom, ZoomEvent,
+    ColoredLight, Flow, MouseScrollingEvent, RenderGuiPostEvent, SettingSpec, VisualsEvent, Zoom, ZoomEvent,
 };
 use mod_api::prelude::{ClientInputClientHost, ConfigClientHost, ConfigHost};
 
@@ -23,6 +23,7 @@ const ZOOM_KEY: &str = "zoom";
 const FOG_KEY: &str = "no_fog";
 const ARMOR_KEY: &str = "armor_hud";
 const ENTITY_KEY: &str = "entity_hud";
+const LIGHT_KEY: &str = "fullbright";
 const ZOOM_FACTOR_SETTING: &str = "zoom_factor";
 const ZOOM_TURN_SETTING: &str = "zoom_turn";
 
@@ -37,6 +38,7 @@ impl Hooks for UtilityMod {
             (FOG_KEY, "key.keyboard.n", "key.utilitymod.no_fog"),
             (ARMOR_KEY, "key.keyboard.j", "key.utilitymod.armor_hud"),
             (ENTITY_KEY, "key.keyboard.k", "key.utilitymod.entity_hud"),
+            (LIGHT_KEY, "key.keyboard.l", "key.utilitymod.fullbright"),
         ] {
             registrar.register_key_mapping(
                 KeyRegistration::new(id, key)
@@ -49,6 +51,7 @@ impl Hooks for UtilityMod {
             SettingSpec::toggle(FOG_KEY, "setting.utilitymod.no_fog", false),
             SettingSpec::toggle(ARMOR_KEY, "setting.utilitymod.armor_hud", false),
             SettingSpec::toggle(ENTITY_KEY, "setting.utilitymod.entity_hud", false),
+            SettingSpec::toggle(LIGHT_KEY, "setting.utilitymod.fullbright", false),
             SettingSpec::range(
                 ZOOM_FACTOR_SETTING,
                 "setting.utilitymod.zoom_factor",
@@ -71,7 +74,7 @@ impl Hooks for UtilityMod {
     }
 
     fn client_tick_post(&self, host: &mut dyn ClientHost, _event: &mut ClientTickPostEvent) {
-        for key in [FOG_KEY, ARMOR_KEY, ENTITY_KEY] {
+        for key in [FOG_KEY, ARMOR_KEY, ENTITY_KEY, LIGHT_KEY] {
             if host.consume_click(MOD_ID, key) {
                 let enabled = host.setting_bool(key).unwrap_or(false);
                 let value = if enabled { "false" } else { "true" };
