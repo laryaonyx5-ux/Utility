@@ -14,7 +14,7 @@ mod hud;
 
 use mod_api::{
     self, ClientHost, ClientTickPostEvent, Hooks, KeyRegistration, Registrar, RenderFogEvent,
-    RenderGuiPostEvent, SettingSpec, Zoom, ZoomEvent,
+    Flow, MouseScrollingEvent, RenderGuiPostEvent, SettingSpec, Zoom, ZoomEvent,
 };
 use mod_api::prelude::{ClientInputClientHost, ConfigClientHost, ConfigHost};
 
@@ -106,6 +106,22 @@ impl Hooks for UtilityMod {
         fog.render_distance_end = 1_000_000.0;
         fog.sky_end = 1_000_000.0;
         fog.cloud_end = 1_000_000.0;
+    }
+
+
+    fn mouse_scrolling(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut MouseScrollingEvent,
+    ) -> Flow {
+        if !host.playing() || !host.is_down(MOD_ID, ZOOM_KEY) || event.accumulated[1] == 0 {
+            return Flow::Pass;
+        }
+
+        let current = host.setting_f64(ZOOM_FACTOR_SETTING).unwrap_or(3.0);
+        let next = (current + f64::from(event.accumulated[1])).clamp(1.0, 30.0);
+        host.set_setting(MOD_ID, ZOOM_FACTOR_SETTING, &next.to_string());
+        Flow::Cancel
     }
 
     fn render_gui_post(&self, host: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {
