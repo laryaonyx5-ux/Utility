@@ -1,5 +1,8 @@
 {
   "key.categories.utilitymod": "Utility",
   "key.utilitymod.zoom": "Zoom (maintenir)",
-  "key.utilitymod.no_fog": "Activer/désactiver le brouillard"
+  "key.utilitymod.no_fog": "Activer/désactiver le brouillard",
+  "setting.utilitymod.no_fog": "Sans brouillard",
+  "setting.utilitymod.zoom_factor": "Puissance du zoom",
+  "setting.utilitymod.zoom_turn": "Sensibilité de la souris pendant le zoom"
 }
