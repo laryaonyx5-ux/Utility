@@ -9,9 +9,10 @@
 //! exposed as fake toggles.
 
 use mod_api::{
-    self, ClientHost, ConfigHost, Hooks, KeyRegistration, Registrar, RenderFogEvent,
-    SettingSpec, Zoom, ZoomEvent,
+    self, ClientHost, Hooks, KeyRegistration, Registrar, RenderFogEvent, SettingSpec, Zoom,
+    ZoomEvent,
 };
+use mod_api::prelude::{ConfigClientHost, ConfigHost};
 
 const MOD_ID: &str = "utilitymod";
 const ZOOM_KEY: &str = "zoom";
@@ -25,12 +26,12 @@ struct UtilityMod;
 #[mod_api::horizon_mod]
 impl Hooks for UtilityMod {
     fn register(&self, registrar: &mut dyn Registrar, _cx: &mod_api::RegistrationContext) {
-        let _ = registrar.register_key_mapping(
+        registrar.register_key_mapping(
             KeyRegistration::new(ZOOM_KEY, "key.keyboard.c")
                 .label("key.utilitymod.zoom")
                 .category("key.categories.utilitymod"),
         );
-        let _ = registrar.register_key_mapping(
+        registrar.register_key_mapping(
             KeyRegistration::new(FOG_KEY, "key.keyboard.n")
                 .label("key.utilitymod.no_fog")
                 .category("key.categories.utilitymod"),
