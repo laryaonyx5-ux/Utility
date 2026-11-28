@@ -1,43 +1,69 @@
 //! Utility mod — general Horizon Rust Edition implementation.
 //!
-//! Implemented through the documented Horizon mod API:
-//! - Hold C for smooth 3x zoom with reduced mouse turning.
-//! - N toggles no-fog by extending the final fog distances.
+//! Implemented with documented Horizon API hooks:
+//! - Hold C for smooth, configurable zoom.
+//! - N toggles no-fog.
+//! - No-fog and zoom values are saved as native mod settings.
 //!
-//! This file deliberately does not pretend the unimplemented HUD/fullbright
-//! features are working. Those require additional state/render integration.
+//! Armor HUD, entity HUD and fullbright are still being ported; they are not
+//! exposed as fake toggles.
 
-use mod_api::{self, ClientHost, Hooks, KeyRegistration, Registrar, RenderFogEvent, Zoom, ZoomEvent};
-use std::sync::atomic::{AtomicBool, Ordering};
+use mod_api::{
+    self, ClientHost, ConfigHost, Hooks, KeyRegistration, Registrar, RenderFogEvent,
+    SettingSpec, Zoom, ZoomEvent,
+};
 
 const MOD_ID: &str = "utilitymod";
 const ZOOM_KEY: &str = "zoom";
 const FOG_KEY: &str = "no_fog";
+const ZOOM_FACTOR_SETTING: &str = "zoom_factor";
+const ZOOM_TURN_SETTING: &str = "zoom_turn";
 
 #[derive(Default)]
-struct UtilityMod {
-    no_fog: AtomicBool,
-}
+struct UtilityMod;
 
 #[mod_api::horizon_mod]
 impl Hooks for UtilityMod {
     fn register(&self, registrar: &mut dyn Registrar, _cx: &mod_api::RegistrationContext) {
-        registrar.register_key_mapping(
+        let _ = registrar.register_key_mapping(
             KeyRegistration::new(ZOOM_KEY, "key.keyboard.c")
                 .label("key.utilitymod.zoom")
                 .category("key.categories.utilitymod"),
         );
-        registrar.register_key_mapping(
+        let _ = registrar.register_key_mapping(
             KeyRegistration::new(FOG_KEY, "key.keyboard.n")
                 .label("key.utilitymod.no_fog")
                 .category("key.categories.utilitymod"),
         );
+
+        let _ = registrar.register_setting(SettingSpec::toggle(
+            FOG_KEY,
+            "setting.utilitymod.no_fog",
+            false,
+        ));
+        let _ = registrar.register_setting(SettingSpec::range(
+            ZOOM_FACTOR_SETTING,
+            "setting.utilitymod.zoom_factor",
+            1.0,
+            30.0,
+            1.0,
+            3.0,
+        ));
+        let _ = registrar.register_setting(SettingSpec::range(
+            ZOOM_TURN_SETTING,
+            "setting.utilitymod.zoom_turn",
+            0.1,
+            1.0,
+            0.05,
+            0.45,
+        ));
     }
 
     fn client_tick_post(&self, host: &mut dyn ClientHost, _event: &mut mod_api::ClientTickPostEvent) {
         if host.consume_click(MOD_ID, FOG_KEY) {
-            let current = self.no_fog.load(Ordering::Relaxed);
-            self.no_fog.store(!current, Ordering::Relaxed);
+            let enabled = host.setting_bool(FOG_KEY).unwrap_or(false);
+            let value = if enabled { "false" } else { "true" };
+            let _ = host.set_setting(MOD_ID, FOG_KEY, value);
         }
     }
 
@@ -45,21 +71,23 @@ impl Hooks for UtilityMod {
         if !host.playing() || !host.is_down(MOD_ID, ZOOM_KEY) {
             return None;
         }
+
+        let factor = host.setting_f64(ZOOM_FACTOR_SETTING).unwrap_or(3.0).clamp(1.0, 30.0);
+        let turn = host.setting_f64(ZOOM_TURN_SETTING).unwrap_or(0.45).clamp(0.1, 1.0);
         Some(Zoom {
-            factor: 3.0,
+            factor: factor as f32,
             smooth: true,
-            turn: 0.45,
+            turn: turn as f32,
         })
     }
 
-    fn render_fog(&self, _host: &dyn ClientHost, event: &mut RenderFogEvent<'_>) {
-        if !self.no_fog.load(Ordering::Relaxed) {
+    fn render_fog(&self, host: &dyn ClientHost, event: &mut RenderFogEvent<'_>) {
+        if !host.setting_bool(FOG_KEY).unwrap_or(false) {
             return;
         }
 
-        // Keep the fog record valid: each end is greater than its start,
-        // and sky/cloud distances remain nonnegative. Horizon validates the
-        // complete record before uploading it.
+        // Valid final fog values: far planes exceed near planes and the
+        // sky/cloud distances remain nonnegative. Horizon validates the record.
         let fog = &mut event.fog;
         fog.environmental_start = -1_000_000.0;
         fog.environmental_end = 1_000_000.0;
