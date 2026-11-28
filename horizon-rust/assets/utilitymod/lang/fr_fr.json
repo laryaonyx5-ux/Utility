@@ -4,9 +4,11 @@
   "key.utilitymod.no_fog": "Activer/désactiver le brouillard",
   "key.utilitymod.armor_hud": "Activer/désactiver le HUD d'armure",
   "key.utilitymod.entity_hud": "Activer/désactiver le HUD de cible",
+  "key.utilitymod.fullbright": "Activer/désactiver la lumière forte",
   "setting.utilitymod.no_fog": "Sans brouillard",
   "setting.utilitymod.armor_hud": "HUD d'armure",
   "setting.utilitymod.entity_hud": "HUD de cible",
+  "setting.utilitymod.fullbright": "Lumière forte (zone proche)",
   "setting.utilitymod.zoom_factor": "Puissance du zoom",
   "setting.utilitymod.zoom_turn": "Sensibilité de la souris pendant le zoom"
 }
