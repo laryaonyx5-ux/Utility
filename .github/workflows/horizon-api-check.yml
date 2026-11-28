@@ -1,0 +1,34 @@
+name: Horizon Rust Edition API check
+
+on:
+  push:
+    branches:
+      - horizon-rust-edition
+  pull_request:
+    branches:
+      - horizon-rust-edition
+  workflow_dispatch:
+
+jobs:
+  api-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install cargo-horizon-mod
+        run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+      - name: Generate project pinned to current Horizon Nightly
+        run: cargo horizon-mod new utilitymod --template native
+      - name: Install Utility source and assets
+        run: |
+          cp horizon-rust/src/lib.rs utilitymod/src/lib.rs
+          mkdir -p utilitymod/assets
+          cp -R horizon-rust/assets/utilitymod utilitymod/assets/
+      - name: Check native mod against generated Horizon SDK
+        working-directory: utilitymod
+        run: cargo horizon-mod check
+      - name: Package source mod
+        working-directory: utilitymod
+        run: cargo horizon-mod build
+      - name: Validate .hmod package
+        run: cargo horizon-mod check utilitymod/target/horizon-mod/utilitymod.hmod
