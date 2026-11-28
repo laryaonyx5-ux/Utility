@@ -115,7 +115,7 @@ impl Hooks for UtilityMod {
         event: &mut MouseScrollingEvent,
     ) -> Flow {
         if !host.playing() || !host.is_down(MOD_ID, ZOOM_KEY) || event.accumulated[1] == 0 {
-            return Flow::Pass;
+            return Flow::Continue;
         }
 
         let current = host.setting_f64(ZOOM_FACTOR_SETTING).unwrap_or(3.0);
