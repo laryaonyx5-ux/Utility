@@ -3,9 +3,8 @@
 use mod_api::{
     ClientHost, CrosshairTarget, EquipmentSlot, Hooks, RenderGuiPostEvent,
 };
-use mod_api::prelude::{ConfigClientHost, DrawContext, ItemsHost, LivingHost, PlayersClientHost};
+use mod_api::prelude::{ClientInputClientHost, ClientViewClientHost, DrawContext, ItemsClientHost, ItemsHost, LivingHost, MenusClientHost};
 
-const MOD_ID: &str = "utilitymod";
 const ARMOR_SETTING: &str = "armor_hud";
 const ENTITY_SETTING: &str = "entity_hud";
 const ALERT_COLOR: u32 = 0xFFFF3030;
@@ -13,7 +12,7 @@ const PANEL: u32 = 0xB0101010;
 const TEXT: u32 = 0xFFFFFFFF;
 
 pub(crate) fn render(host: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {
-    if !host.playing() || event.gui_hidden {
+    if !host.playing() {
         return;
     }
     if host.setting_bool(ARMOR_SETTING).unwrap_or(false) {
