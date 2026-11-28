@@ -17,8 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Install cargo-horizon-mod
-        run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+      - name: Install cargo-horizon-mod from the public upstream mirror
+        run: cargo install --locked --git https://github.com/arismoko/horizon cargo-horizon-mod
       - name: Generate project pinned to current Horizon Nightly
         run: cargo horizon-mod new utilitymod --template native
       - name: Install Utility source and assets
