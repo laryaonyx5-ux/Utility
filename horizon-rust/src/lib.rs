@@ -16,7 +16,7 @@ use mod_api::{
     self, ClientHost, ClientTickPostEvent, Hooks, KeyRegistration, Registrar, RenderFogEvent,
     ColoredLight, Flow, MouseScrollingEvent, RenderGuiPostEvent, SettingSpec, VisualsEvent, Zoom, ZoomEvent,
 };
-use mod_api::prelude::{ClientInputClientHost, ConfigClientHost, ConfigHost};
+use mod_api::prelude::{ClientInputClientHost, ClientViewClientHost, ConfigClientHost, ConfigHost};
 
 const MOD_ID: &str = "utilitymod";
 const ZOOM_KEY: &str = "zoom";
@@ -127,7 +127,7 @@ impl Hooks for UtilityMod {
         Flow::Cancel
     }
 
-    fn render_gui_post(&self, host: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {
+    fn gui_render_post(&self, host: &dyn ClientHost, event: &mut GuiRenderPostEvent<'_>) {
         hud::render(host, event);
     }
 }
