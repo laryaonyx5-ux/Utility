@@ -1,18 +1,18 @@
-//! Utility mod — general Horizon Rust Edition implementation.
+//! Utility — general Horizon Rust Edition client mod.
 //!
-//! Implemented with documented Horizon API hooks:
-//! - Hold C for smooth, configurable zoom.
+//! Current API-backed features:
+//! - Hold C for smooth zoom, with configurable magnification and mouse turn.
 //! - N toggles no-fog.
-//! - No-fog and zoom values are saved as native mod settings.
+//! - Both settings are persisted by Horizon's native mod settings system.
 //!
-//! Armor HUD, entity HUD and fullbright are still being ported; they are not
-//! exposed as fake toggles.
+//! The HUD overlays and fullbright are not yet added; no placeholder switches
+//! are exposed for them.
 
 use mod_api::{
-    self, ClientHost, Hooks, KeyRegistration, Registrar, RenderFogEvent, SettingSpec, Zoom,
-    ZoomEvent,
+    self, ClientHost, ClientTickPostEvent, Hooks, KeyRegistration, Registrar, RenderFogEvent,
+    SettingSpec, Zoom, ZoomEvent,
 };
-use mod_api::prelude::{ConfigClientHost, ConfigHost};
+use mod_api::prelude::{ClientInputClientHost, ConfigClientHost, ConfigHost};
 
 const MOD_ID: &str = "utilitymod";
 const ZOOM_KEY: &str = "zoom";
@@ -60,11 +60,11 @@ impl Hooks for UtilityMod {
         ));
     }
 
-    fn client_tick_post(&self, host: &mut dyn ClientHost, _event: &mut mod_api::ClientTickPostEvent) {
+    fn client_tick_post(&self, host: &mut dyn ClientHost, _event: &mut ClientTickPostEvent) {
         if host.consume_click(MOD_ID, FOG_KEY) {
             let enabled = host.setting_bool(FOG_KEY).unwrap_or(false);
             let value = if enabled { "false" } else { "true" };
-            let _ = host.set_setting(MOD_ID, FOG_KEY, value);
+            host.set_setting(MOD_ID, FOG_KEY, value);
         }
     }
 
@@ -87,8 +87,8 @@ impl Hooks for UtilityMod {
             return;
         }
 
-        // Valid final fog values: far planes exceed near planes and the
-        // sky/cloud distances remain nonnegative. Horizon validates the record.
+        // Extend both world and render-distance fog planes. Horizon rejects
+        // invalid records atomically, so keep every value finite and ordered.
         let fog = &mut event.fog;
         fog.environmental_start = -1_000_000.0;
         fog.environmental_end = 1_000_000.0;
