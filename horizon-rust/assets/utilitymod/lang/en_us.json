@@ -4,9 +4,11 @@
   "key.utilitymod.no_fog": "Toggle No Fog",
   "key.utilitymod.armor_hud": "Toggle Armor HUD",
   "key.utilitymod.entity_hud": "Toggle Entity HUD",
+  "key.utilitymod.fullbright": "Toggle Bright Light",
   "setting.utilitymod.no_fog": "No Fog",
   "setting.utilitymod.armor_hud": "Armor HUD",
   "setting.utilitymod.entity_hud": "Entity HUD",
+  "setting.utilitymod.fullbright": "Bright Light (nearby)",
   "setting.utilitymod.zoom_factor": "Zoom strength",
   "setting.utilitymod.zoom_turn": "Mouse sensitivity while zoomed"
 }
