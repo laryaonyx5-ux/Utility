@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "id": "utilitymod",
-  "version": "1.1.0",
-  "name": "Utility HUD",
+  "version": "${version}",
+  "name": "Utility Mod 26.3",
   "description": "Fullbright, zoom infini, Fog, Entity HUD et Armor HUD.",
   "authors": ["Toi"],
   "license": "MIT",
