@@ -11,6 +11,6 @@ Méthode simple (recommandée) :
 
 Méthode directe : ce dépôt contient aussi `build.gradle` / `gradle.properties`.
 Dépendances configurées : Fabric Loom 1.17-SNAPSHOT, Fabric API 0.169.2+26.4 et Fabric Loader 0.20.1.
-Si le wrapper Gradle est absent, ajoute-le avec `gradle wrapper --gradle-version 9.6.0`, puis lance `./gradlew build`.
+Si le wrapper Gradle est absent, ajoute-le avec `gradle wrapper --gradle-version 9.8.0`, puis lance `./gradlew build`.
 
 Mets le jar compilé et Fabric API 0.169.2+26.4 dans `.minecraft/mods`.
