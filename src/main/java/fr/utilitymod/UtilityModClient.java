@@ -42,7 +42,7 @@ public class UtilityModClient implements ClientModInitializer {
         HudElementRegistry.attachElementBefore(
                 VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "hud"),
-                (graphics, delta) -> HudRenderer.render(graphics));
+                HudRenderer::render);
     }
 
     private static void tick(Minecraft mc) {
