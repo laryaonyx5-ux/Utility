@@ -90,8 +90,8 @@ public final class HudRenderer {
             String extra = absorb > 0 ? " +" + fmt(absorb / 2.0f) : "";
             int w = 11 + mc.font.width(heartCount) + mc.font.width(extra);
             int x = cx - w / 2;
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER, x, y, 9, 9);
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_FULL, x, y, 9, 9);
+            g.blitSprite(GuiPipeline.TEXTURED, HEART_CONTAINER, x, y, 9, 9);
+            g.blitSprite(GuiPipeline.TEXTURED, HEART_FULL, x, y, 9, 9);
             g.text(mc.font, heartCount, x + 11, y + 1, 0xFFFFFFFF, true);
             if (!extra.isEmpty()) g.text(mc.font, extra, x + 11 + mc.font.width(heartCount), y + 1, 0xFFFFE040, true);
             return;
@@ -114,21 +114,21 @@ public final class HudRenderer {
         for (int i = 0; i < n; i++) {
             int x = x0 + (i % HEARTS_PER_ROW) * 8;
             int yy = y + (i / HEARTS_PER_ROW) * 10;
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER, x, yy, 9, 9);
+            g.blitSprite(GuiPipeline.TEXTURED, HEART_CONTAINER, x, yy, 9, 9);
             if (hp >= 2 * i + 2) {
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_FULL, x, yy, 9, 9);
+                g.blitSprite(GuiPipeline.TEXTURED, HEART_FULL, x, yy, 9, 9);
             } else if (hp >= 2 * i + 1) {
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_HALF, x, yy, 9, 9);
+                g.blitSprite(GuiPipeline.TEXTURED, HEART_HALF, x, yy, 9, 9);
             }
         }
         for (int j = 0; j < a; j++) {
             int x = x0 + (j % HEARTS_PER_ROW) * 8;
             int yy = y + (healthRows + j / HEARTS_PER_ROW) * 10;
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_CONTAINER, x, yy, 9, 9);
+            g.blitSprite(GuiPipeline.TEXTURED, HEART_CONTAINER, x, yy, 9, 9);
             if (absorb >= 2 * j + 2) {
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, ABSORB_FULL, x, yy, 9, 9);
+                g.blitSprite(GuiPipeline.TEXTURED, ABSORB_FULL, x, yy, 9, 9);
             } else if (absorb >= 2 * j + 1) {
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, ABSORB_HALF, x, yy, 9, 9);
+                g.blitSprite(GuiPipeline.TEXTURED, ABSORB_HALF, x, yy, 9, 9);
             }
         }
     }
@@ -153,7 +153,7 @@ public final class HudRenderer {
 
         int food = countFood(p);
         if (food > 0) {
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, FOOD_ICON, x + 3, y + 4, 9, 9);
+            g.blitSprite(GuiPipeline.TEXTURED, FOOD_ICON, x + 3, y + 4, 9, 9);
             g.text(mc.font, "x" + food, x + 20, y + 4, 0xFFFFFFFF, true);
         }
     }
