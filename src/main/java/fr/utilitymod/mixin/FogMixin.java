@@ -9,15 +9,15 @@ import net.minecraft.client.renderer.fog.FogRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Désactive tous les brouillards lorsque le mode Fog est activé :
- * brouillard de dimension, de distance, eau, lave et neige poudreuse.
- *
- * En 26.4, setupFog reçoit également le paramètre shouldCreateBossFog.
+ * Removes the fog distances and fluid-fog color while the Fog toggle is enabled.
+ * setupFog covers the environment-specific setup; updateBuffer reapplies the
+ * override immediately before FogRenderer uploads the selected FogData.
  */
-@Mixin(value = FogRenderer.class, priority = 1100)
+@Mixin(value = FogRenderer.class, priority = 1200)
 public abstract class FogMixin {
     private static final float FOG_START = 0.0F;
     private static final float FOG_END = 1.0E9F;
@@ -30,7 +30,7 @@ public abstract class FogMixin {
         fog.skyEnd = FOG_END;
         fog.cloudEnd = FOG_END;
 
-        // Désactive également le mélange coloré utilisé par les brouillards de fluides.
+        // Fluid fog also supplies a tint; make its alpha fully transparent.
         if (fog.color != null) {
             fog.color.w = 0.0F;
         }
@@ -46,12 +46,21 @@ public abstract class FogMixin {
             boolean shouldCreateBossFog,
             CallbackInfoReturnable<FogData> cir
     ) {
-        if (!UtilityModClient.noFog) {
-            return;
+        if (UtilityModClient.noFog) {
+            FogData fog = cir.getReturnValue();
+            if (fog != null) {
+                utilitymod$removeFog(fog);
+            }
         }
+    }
 
-        FogData fog = cir.getReturnValue();
-        if (fog != null) {
+    @Inject(
+            method = "updateBuffer(Lnet/minecraft/client/renderer/fog/FogData;)V",
+            at = @At("HEAD"),
+            require = 1
+    )
+    private void utilitymod$updateBuffer(FogData fog, CallbackInfo ci) {
+        if (UtilityModClient.noFog && fog != null) {
             utilitymod$removeFog(fog);
         }
     }
