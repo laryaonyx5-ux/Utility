@@ -14,21 +14,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Removes Minecraft's environmental and render-distance fog.
- *
- * The FogData handling is adapted from No Fog Perfected by L3_N0X
- * (https://github.com/L3-N0X/no-fog-perfected), licensed under MIT.
+ * Direct Java integration of the FogRenderer mixin approach used by
+ * No Fog Perfected (L3_N0X, MIT), adapted to Utility's single N-key toggle.
+ * No second mod or separate fog layer is installed.
  */
 @Mixin(value = FogRenderer.class, priority = 900)
 public abstract class FogMixin {
     @Shadow
     public abstract FogType getFogType(Camera camera);
 
-    /**
-     * In 26.4 setupFog returns the FogData used for the current camera frame.
-     * Match No Fog Perfected's approach: move both environmental fog and
-     * render-distance fog beyond any practical render distance.
-     */
     @Inject(method = "setupFog", at = @At("RETURN"), require = 1)
     private void utilitymod$removeFog(
             Camera camera,
@@ -43,19 +37,21 @@ public abstract class FogMixin {
             return;
         }
 
-        // Resolve the active fog type (atmospheric, water, lava, or powder snow).
-        getFogType(camera);
-
         FogData fog = cir.getReturnValue();
         if (fog == null) {
             return;
         }
 
-        // Keep these values finite, as in No Fog Perfected. Float.MAX_VALUE can
-        // produce unstable calculations in downstream rendering code.
-        fog.environmentalStart = 1.0E9F;
-        fog.environmentalEnd = 1.0E9F;
-        fog.renderDistanceStart = 1.0E9F;
-        fog.renderDistanceEnd = 1.0E9F;
+        // Handle every camera fog mode, not only atmospheric Overworld fog.
+        FogType fogType = getFogType(camera);
+        switch (fogType) {
+            case WATER, LAVA, POWDER_SNOW, ATMOSPHERIC -> {
+                // Both environmental haze and chunk render-distance fog are disabled.
+                fog.environmentalStart = 1.0E9F;
+                fog.environmentalEnd = 1.0E9F;
+                fog.renderDistanceStart = 1.0E9F;
+                fog.renderDistanceEnd = 1.0E9F;
+            }
+        }
     }
 }
