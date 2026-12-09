@@ -6,37 +6,31 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.FogRenderer;
+import net.minecraft.world.level.material.FogType;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Overrides all fog distances and the fluid fog alpha while No Fog is enabled.
- * Keep this implementation on the Minecraft 26.4 API: the GPU buffer classes
- * used by the previous experimental override are not exposed by this target.
+ * Removes Minecraft's environmental and render-distance fog.
+ *
+ * The FogData handling is adapted from No Fog Perfected by L3_N0X
+ * (https://github.com/L3-N0X/no-fog-perfected), licensed under MIT.
  */
-@Mixin(value = FogRenderer.class, priority = 1200)
+@Mixin(value = FogRenderer.class, priority = 900)
 public abstract class FogMixin {
-    private static final float FOG_START = 0.0F;
-    private static final float FOG_END = Float.MAX_VALUE;
+    @Shadow
+    public abstract FogType getFogType(Camera camera);
 
-    private static void utilitymod$removeFog(FogData fog) {
-        fog.environmentalStart = FOG_START;
-        fog.environmentalEnd = FOG_END;
-        fog.renderDistanceStart = FOG_START;
-        fog.renderDistanceEnd = FOG_END;
-        fog.skyEnd = FOG_END;
-        fog.cloudEnd = FOG_END;
-
-        if (fog.color != null) {
-            fog.color.w = 0.0F;
-        }
-    }
-
+    /**
+     * In 26.4 setupFog returns the FogData used for the current camera frame.
+     * Match No Fog Perfected's approach: move both environmental fog and
+     * render-distance fog beyond any practical render distance.
+     */
     @Inject(method = "setupFog", at = @At("RETURN"), require = 1)
-    private void utilitymod$setupFog(
+    private void utilitymod$removeFog(
             Camera camera,
             int renderDistanceInChunks,
             DeltaTracker deltaTracker,
@@ -45,22 +39,23 @@ public abstract class FogMixin {
             boolean shouldCreateBossFog,
             CallbackInfoReturnable<FogData> cir
     ) {
-        if (UtilityModClient.noFog) {
-            FogData fog = cir.getReturnValue();
-            if (fog != null) {
-                utilitymod$removeFog(fog);
-            }
+        if (!UtilityModClient.noFog) {
+            return;
         }
-    }
 
-    @Inject(
-            method = "updateBuffer(Lnet/minecraft/client/renderer/fog/FogData;)V",
-            at = @At("HEAD"),
-            require = 1
-    )
-    private void utilitymod$updateBuffer(FogData fog, CallbackInfo ci) {
-        if (UtilityModClient.noFog && fog != null) {
-            utilitymod$removeFog(fog);
+        // Resolve the active fog type (atmospheric, water, lava, or powder snow).
+        getFogType(camera);
+
+        FogData fog = cir.getReturnValue();
+        if (fog == null) {
+            return;
         }
+
+        // Keep these values finite, as in No Fog Perfected. Float.MAX_VALUE can
+        // produce unstable calculations in downstream rendering code.
+        fog.environmentalStart = 1.0E9F;
+        fog.environmentalEnd = 1.0E9F;
+        fog.renderDistanceStart = 1.0E9F;
+        fog.renderDistanceEnd = 1.0E9F;
     }
 }
