@@ -80,6 +80,12 @@ public final class HudRenderer {
         float max = le.getMaxHealth();
         float absorb = le.getAbsorptionAmount();
 
+        // Vanilla hearts display health in whole half-heart units:
+        // round the current health upward before deciding full/half/empty.
+        // Keep the numeric PV line above on the original exact float value.
+        int displayedHealth = (int) Math.ceil(hp);
+        int displayedAbsorption = (int) Math.ceil(absorb);
+
         if (hp > NORMAL_HEARTS_MAX_HEALTH) {
             // Au-dessus de 10 coeurs : PV au-dessus, puis un coeur rouge et le compte de coeurs.
             String healthText = fmt(hp) + " / " + fmt(max) + " PV";
@@ -115,9 +121,9 @@ public final class HudRenderer {
             int x = x0 + (i % HEARTS_PER_ROW) * 8;
             int yy = y + (i / HEARTS_PER_ROW) * 10;
             g.blitSprite(GuiPipeline.TEXTURED, HEART_CONTAINER, x, yy, 9, 9);
-            if (hp >= 2 * i + 2) {
+            if (displayedHealth >= 2 * i + 2) {
                 g.blitSprite(GuiPipeline.TEXTURED, HEART_FULL, x, yy, 9, 9);
-            } else if (hp >= 2 * i + 1) {
+            } else if (displayedHealth >= 2 * i + 1) {
                 g.blitSprite(GuiPipeline.TEXTURED, HEART_HALF, x, yy, 9, 9);
             }
         }
@@ -125,9 +131,9 @@ public final class HudRenderer {
             int x = x0 + (j % HEARTS_PER_ROW) * 8;
             int yy = y + (healthRows + j / HEARTS_PER_ROW) * 10;
             g.blitSprite(GuiPipeline.TEXTURED, HEART_CONTAINER, x, yy, 9, 9);
-            if (absorb >= 2 * j + 2) {
+            if (displayedAbsorption >= 2 * j + 2) {
                 g.blitSprite(GuiPipeline.TEXTURED, ABSORB_FULL, x, yy, 9, 9);
-            } else if (absorb >= 2 * j + 1) {
+            } else if (displayedAbsorption >= 2 * j + 1) {
                 g.blitSprite(GuiPipeline.TEXTURED, ABSORB_HALF, x, yy, 9, 9);
             }
         }
