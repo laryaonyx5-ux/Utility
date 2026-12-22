@@ -9,12 +9,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Makes Iris shaderpacks stop applying their separate underwater/lava fog
- * while Utility Mod's Fog toggle is enabled.
+ * Keeps shader-side underwater/lava fog disabled while Utility Mod's Fog
+ * toggle is enabled. Minecraft 26.4 exposes the camera fog classification
+ * through getFogType().
  */
 @Mixin(Camera.class)
 public abstract class CameraMixin {
-    @Inject(method = "getFluidInCamera", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getFogType", at = @At("RETURN"), cancellable = true, require = 0)
     private void utilitymod$clearFluidFog(CallbackInfoReturnable<FogType> cir) {
         if (UtilityModClient.noFog) {
             FogType fluid = cir.getReturnValue();
