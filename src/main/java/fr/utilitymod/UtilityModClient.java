@@ -75,7 +75,7 @@ public class UtilityModClient implements ClientModInitializer {
 
     private static void msg(Minecraft mc, String name, boolean on) {
         if (mc.player != null) {
-            mc.gui.setOverlayMessage(Component.literal(name + (on ? " activé" : " désactivé")), false);
+            mc.gui.hud.setOverlayMessage(Component.literal(name + (on ? " activé" : " désactivé")), false);
         }
     }
 }
